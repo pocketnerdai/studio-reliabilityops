@@ -9,22 +9,28 @@ on:
       - 'sanity.cli.ts'
       - 'package.json'
       - 'package-lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v3
-      
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
         with:
-          node-version: 18
+          # sanity ^4 requires Node >= 20.19; Node 18 is end-of-life
+          node-version: 22
           cache: 'npm'
-      
+
       - name: Install dependencies
         run: npm ci
-      
+
       - name: Deploy Sanity Studio
-        run: npx sanity deploy --auth-token ${{ secrets.SANITY_AUTH_TOKEN }}
+        run: npx sanity deploy
         env:
           SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
